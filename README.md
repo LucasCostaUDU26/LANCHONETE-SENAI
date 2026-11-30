@@ -1,6 +1,6 @@
 # Lanchonete SENAI Santa Rosa
 
-Aplicação web demonstrativa para pedidos e operação da lanchonete, com HTML, CSS, JavaScript e API ASP.NET Core Minimal API (.NET 8).
+Aplicação web completa em demonstração para pedidos da lanchonete da unidade Santa Rosa, desenvolvida com HTML/CSS/JavaScript e ASP.NET Core Minimal API .NET 8.
 
 ## Executar
 
@@ -9,20 +9,51 @@ dotnet restore
 dotnet run
 ```
 
-Abra a URL indicada pelo ASP.NET Core (normalmente `http://localhost:5000` ou `https://localhost:5001`). A interface também pode ser aberta diretamente em `index.html`; nessa modalidade os dados são salvos no `localStorage` do navegador.
+Acesse a URL exibida pelo terminal. Quando executado pelo ASP.NET Core, o site estará disponível em `http://localhost:5000` ou na porta configurada pelo ambiente.
 
-## Funcionalidades demonstrativas
+## Recursos da interface
 
-- Cardápio responsivo com busca, categorias, estoque e carrinho.
-- Checkout simulado, acompanhamento de pedidos, etapas operacionais, cancelamento antes do preparo e estorno de estoque.
-- Login demonstrativo por perfil, tour de onboarding, central de suporte com respostas da equipe.
-- Painel administrativo com fila de pedidos, cadastro/pausa de produtos e ajuste de estoque.
-- Livro-caixa de pagamentos confirmados e reembolsos registrados, KPIs e exportação CSV.
-- API existente: `GET /api/produtos` e `POST /api/vendas`.
+- Cardápio responsivo, busca, categorias, carrinho e observações.
+- Login demonstrativo para cliente e funcionário.
+- Tour interativo do primeiro acesso.
+- Checkout com PIX, cartão ou pagamento no balcão.
+- Acompanhamento visual do pedido e cancelamento antes do preparo.
+- Painel operacional, cadastro de produtos e controle de estoque.
+- Central de suporte com mensagens e chamados.
+- Indicadores financeiros e exportação CSV.
+- Créditos institucionais de Lucas Costa de Maria no rodapé.
 
-## Acesso de demonstração e limitações
+## API REST
 
-Escolha o perfil **Portal administrativo** e use o PIN `1234` para testar o painel. O portal do cliente cria um perfil local com o nome, e-mail e PIN informados. PIX e cartão são simulações: não há cobrança real, integração com provedor de pagamentos, e-mails, banco de dados compartilhado ou sincronização entre dispositivos. A demonstração guarda os dados no `localStorage` do navegador. O PIN administrativo está no código público e não oferece controle de acesso; não use dados reais nem publique este protótipo como sistema de produção. Para produção, implemente autenticação e autorização no servidor, armazenamento persistente, validações transacionais de estoque e provedores seguros de pagamento/e-mail.
+- `GET /api/health`
+- `GET, POST /api/produtos`
+- `PUT, DELETE /api/produtos/{id}`
+- `PATCH /api/produtos/{id}/estoque`
+- `GET, POST /api/pedidos`
+- `GET /api/pedidos/{id}`
+- `PATCH /api/pedidos/{id}/pagamento`
+- `PATCH /api/pedidos/{id}/status`
+- `POST /api/pedidos/{id}/cancelar`
+- `GET /api/financeiro`
+- `GET, POST /api/suporte`
+- `POST /api/suporte/{id}/respostas`
+- `PATCH /api/suporte/{id}/encerrar`
+
+## Persistência e segurança
+
+A versão atual usa dados em memória no servidor e `localStorage` na interface. Isso torna o projeto funcional para demonstração e testes locais, mas não é persistência adequada para produção.
+
+Antes da implantação real, é necessário adicionar:
+
+- Banco de dados persistente e transações de estoque.
+- Autenticação, hash seguro de PIN/senhas e autorização RBAC no servidor.
+- Pagamento real, SMTP/EmailJS ou provedor de e-mails.
+- HTTPS, validações, rate limiting e auditoria.
+- Testes automatizados e sincronização em tempo real.
+
+## Acesso administrativo de demonstração
+
+No login, selecione **Portal administrativo** e use o PIN `1234`. Esse PIN é exclusivo da demonstração pública e não deve ser usado em produção.
 
 ## Créditos
 
