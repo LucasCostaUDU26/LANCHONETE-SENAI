@@ -1,32 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lanchonete SENAI</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#004c97">
+  <meta name="description" content="Cardápio digital da Lanchonete SENAI Santa Rosa">
+  <title>Lanchonete SENAI Santa Rosa</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topo">
-    <div class="marca" aria-label="SENAI">
-      <span class="marca-senai">SENAI</span>
-      <span class="marca-slogan">Pelo futuro do trabalho.</span>
-    </div>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Lanchonete SENAI, início"><span class="brand-mark">SENAI</span><span><b>Lanchonete</b><small>Santa Rosa</small></span></a>
+    <nav id="navigation" aria-label="Navegação principal"></nav>
+    <div class="account-actions"><span id="user-label" class="user-label"></span><button id="login-button" class="button button-light" type="button">Entrar</button><button id="logout-button" class="button button-light hidden" type="button">Sair</button></div>
   </header>
-
-  <main>
-    <section class="hero">
-      <p class="categoria">CARDÁPIO</p>
-      <h1>Bem-vindo à Lanchonete SENAI</h1>
-      <p>Escolha seu lanche e faça o pedido.</p>
-    </section>
-
-    <section class="produtos" aria-labelledby="titulo-produtos">
-      <h2 id="titulo-produtos">Produtos disponíveis</h2>
-      <div id="lista-produtos" class="lista-produtos"></div>
-    </section>
-  </main>
-
-  <script src="app.js"></script>
+  <main id="app" tabindex="-1"></main>
+  <footer>Sistema desenvolvido por Lucas Costa de Maria — Lanchonete SENAI Santa Rosa</footer>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="login-dialog" class="dialog"><form id="login-form" method="dialog"><button class="dialog-close" value="cancel" aria-label="Fechar">×</button><p class="eyebrow">BEM-VINDO(A)</p><h2>Acesse a lanchonete</h2><label>Seu nome<input name="nome" required autocomplete="name" placeholder="Nome completo"></label><label>E-mail<input name="email" required type="email" autocomplete="email" placeholder="voce@exemplo.com"></label><label>PIN numérico (4 a 6 dígitos)<input name="pin" required inputmode="numeric" pattern="[0-9]{4,6}" minlength="4" maxlength="6" type="password" placeholder="••••"></label><label>Perfil<select name="perfil"><option value="cliente">Portal do cliente</option><option value="funcionario">Portal administrativo</option></select></label><p class="hint">Demonstração local: acesso administrativo de teste aceita o PIN <b>1234</b>. Não use dados reais; este protótipo não oferece autenticação segura.</p><button class="button button-primary full" type="submit">Continuar</button></form></dialog>
+  <dialog id="tour-dialog" class="dialog tour-dialog"><form method="dialog"><button class="dialog-close" value="cancel" aria-label="Fechar tour">×</button><p class="eyebrow">TOUR DA LANCHONETE</p><div id="tour-content"></div><div class="tour-controls"><button id="tour-back" class="button button-light" type="button">Voltar</button><span id="tour-count"></span><button id="tour-next" class="button button-primary" type="button">Próximo</button></div></form></dialog>
+  <script src="app.js" defer></script>
 </body>
 </html>
