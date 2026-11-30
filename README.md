@@ -1,50 +1,45 @@
 # Lanchonete SENAI Santa Rosa
 
-Aplicação web demonstrativa para pedidos da lanchonete, desenvolvida com HTML/CSS/JavaScript e ASP.NET Core Minimal API (.NET 8).
+Aplicação web demonstrativa com API ASP.NET Core .NET 8, autenticação por código de e-mail, PostgreSQL e checkout Mercado Pago.
 
-## Executar localmente
+## Desenvolvimento local
 
-```bash
-dotnet restore
-dotnet run
-```
+1. Configure PostgreSQL e SMTP.
+2. Defina as variáveis de ambiente documentadas abaixo.
+3. Execute `dotnet restore && dotnet run` e abra a URL local apresentada pelo servidor.
 
-Acesse a URL apresentada pelo terminal. Em execução local, o servidor serve a interface e a API na mesma origem.
+## Implantação no Render
 
-## Publicar no Render
+O `render.yaml` declara o serviço Docker, PostgreSQL e variáveis de configuração. Crie um Blueprint no Render conectado a este repositório, revise o nome público em `APP_PUBLIC_URL` e configure todos os valores marcados `sync: false` no painel antes de testar. Não compartilhe credenciais nem as grave no Git. Revise plano, cobrança, backups, retenção e limites do provedor antes de colocar em produção.
 
-O repositório inclui `Dockerfile` e `render.yaml` para implantação do site e da API como um único serviço:
+## Configuração por ambiente
 
-1. Crie um serviço **Blueprint** no Render e conecte `LucasCostaUDU26/LANCHONETE-SENAI`.
-2. O Render identifica `render.yaml`, constrói a imagem e publica o aplicativo.
-3. Verifique `/api/health` e depois abra a URL `.onrender.com` fornecida pelo Render.
-4. Configure domínio próprio e HTTPS no painel do Render, se necessário.
+- `DATABASE_URL`: conexão PostgreSQL; o app aceita URL `postgres://...` ou connection string Npgsql.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`: envio dos códigos de acesso por e-mail. Porta TLS 587 como padrão.
+- `AUTH_CODE_PEPPER`: segredo aleatório para proteger hashes dos códigos.
+- `STAFF_EMAILS`: lista separada por vírgula dos e-mails autorizados como funcionários. Não existe seleção de perfil administrativo livre.
+- `APP_PUBLIC_URL`: endereço público HTTPS, usado no retorno/webhook do checkout.
+- `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`: credenciais de produção/sandbox e segredo de assinatura do webhook do Mercado Pago.
 
-O plano gratuito pode suspender serviços sem tráfego e não é recomendado para operação comercial. Os dados atuais ficam em memória no servidor e são perdidos ao reiniciar/reimplantar; antes de uso real, conecte um banco PostgreSQL persistente e faça backups. O GitHub Pages não hospeda a API ASP.NET Core, por isso o deploy está preparado para Render/Docker.
+## API integrada
 
-## Funcionalidades da demonstração
+- `POST /api/auth/request-code` envia código de uso único de seis dígitos, com expiração de 10 minutos e limite de solicitações.
+- `POST /api/auth/verify-code` valida o código e estabelece cookie HttpOnly/Secure.
+- `GET /api/auth/me`, `POST /api/auth/logout`.
+- `GET /api/produtos`; operações de escrita exigem conta de funcionário autorizada.
+- `POST /api/pedidos` exige login, recalcula valores no servidor e baixa estoque dentro de transação PostgreSQL.
+- `GET /api/pedidos` limita pedidos ao cliente autenticado, exceto equipe.
+- `POST /api/pedidos/{id}/checkout` cria checkout hospedado Mercado Pago; PIX/cartão passam pelo provedor, não pelo app.
+- `POST /api/payments/mercadopago/webhook` verifica assinatura e consulta o pagamento ao provedor antes de registrar confirmação.
+- Dinheiro fica pendente até confirmação da equipe no balcão via `POST /api/pedidos/{id}/pagar-balcao`.
+- `POST /api/pedidos/{id}/cancelar` só permite cancelar antes do preparo e registra reembolso pendente para revisão.
+- `GET /api/financeiro` exige perfil funcionário.
 
-- Cardápio responsivo com categorias, busca, estoque, carrinho e observações.
-- Login demonstrativo por perfil, tour de onboarding, pedidos e suporte.
-- Painel administrativo com gestão local de produtos/pedidos.
-- Livro-caixa demonstrativo e exportação CSV.
-- API REST para produtos, pedidos, financeiro e chamados.
+## Importante antes do uso real
 
-## Preferências para a integração de produção
+O Mercado Pago Checkout Pro apresenta os meios habilitados no checkout hospedado; a experiência final de QR PIX depende da conta e da configuração do provedor. Cartões são digitados/tokenizados no ambiente do provedor; o sistema não coleta nem armazena números de cartão. Cancelamento não executa automaticamente reembolso no Mercado Pago: o lançamento fica pendente e precisa de integração/ação de estorno confirmada pelo provedor. Valide assinatura e eventos do webhook com as credenciais oficiais de cada ambiente antes de operar.
 
-- **Autenticação:** verificação de e-mail por código de uso único. Configure um provedor SMTP (recomendação inicial: Brevo) por variáveis de ambiente/Secrets do Render. A implementação atual de login ainda é demonstrativa; não use os PINs ou perfis locais como controle de acesso de produção.
-- **Pagamentos:** PIX por QR Code dinâmico e cartão via checkout de um provedor de pagamentos (recomendação: Mercado Pago); dinheiro pago presencialmente no balcão. Não há cobrança real nesta versão. Para ativar transações, crie a conta do estabelecimento e cadastre os tokens/chaves como secrets no Render — nunca no código, no navegador ou em mensagens públicas. PIX precisa de confirmação de pagamento por webhook assinado antes de registrar receita/liberar produção; cartão deve ser processado pelo checkout/tokenização do provedor, sem armazenar dados do cartão.
-- **Hospedagem:** Render com Docker, conforme arquivos deste repositório.
-
-A seleção de provedor não substitui a configuração das credenciais, webhooks, URLs de retorno, regras de privacidade e validação em ambiente sandbox. Não envie senhas, tokens ou chaves de API no chat ou em commits.
-
-## Próximos requisitos antes de operar com clientes
-
-- Banco persistente com transações atômicas de estoque e autorização por registro.
-- Autenticação por e-mail implementada no servidor, códigos com expiração/limite de tentativas e papéis administrativos concedidos apenas por funcionário autorizado.
-- Integrações de pagamento e envio de e-mail configuradas com secrets e testadas em sandbox.
-- Autorização RBAC em cada endpoint; validação de origem, rate limiting, auditoria e política de privacidade.
-- Testes automatizados, monitoramento e backups.
+O banco inicial usa `EnsureCreated` para facilitar a primeira execução. Para evolução de schema, substitua por migrations EF Core e defina processo de backup/restore. Ainda é necessário conectar a interface web às rotas autenticadas e de checkout antes de o fluxo completo estar disponível aos clientes; a UI existente ainda contém telas de demonstração em `localStorage`. Teste em ambiente sandbox antes de produção.
 
 ## Créditos
 
