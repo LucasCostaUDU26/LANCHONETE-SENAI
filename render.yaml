@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: lanchonete-senai
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
